@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sky Runner</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; background: #0b0e14; color: #f4f5f7;
+      font-family: system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .hud {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 20px; background: #111622; border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 14px; font-variant-numeric: tabular-nums;
+    }
+    .hud-group { display: flex; gap: 20px; align-items: center; }
+    .lbl { color: #94a3b8; font-size: 12px; margin-right: 6px; text-transform: uppercase; }
+    .btn {
+      background: #1b2232; color: #f4f5f7; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 6px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; }
+    canvas { width: min(100%, calc((100vh - 82px) * 760 / 440)); height: auto; aspect-ratio: 760 / 440; background: #0d111a; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; }
+    .overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(11,14,20,0.82);
+    }
+    .overlay.hidden { display: none; }
+    .card {
+      background: #141923; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
+      padding: 28px 32px; text-align: center; max-width: 350px; width: 90%;
+    }
+    .card h1 { font-size: 24px; margin-bottom: 8px; }
+    .card p { color: #94a3b8; font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
+    .primary {
+      background: #ff5a1f; color: #fff; border: none; border-radius: 8px;
+      padding: 10px 22px; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div class="hud-group">
+      <div><span class="lbl">Distance</span><strong id="dist">0m</strong></div>
+      <div><span class="lbl">Best</span><strong id="best">0m</strong></div>
+    </div>
+    <div class="hud-group">
+      <button class="btn" id="restart-btn" type="button">Restart</button>
+    </div>
+  </div>
+  <div class="stage">
+    <canvas id="canvas" width="760" height="440"></canvas>
+    <div class="overlay" id="overlay">
+      <div class="card">
+        <h1 id="o-title">Sky Runner</h1>
+        <p id="o-desc">Press Space, Up Arrow, or Click to leap across floating rooftops. Double jump mid-air to clear wide gaps.</p>
+        <button class="primary" id="start-btn" type="button">Start Run</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const distEl = document.getElementById('dist');
+    const bestEl = document.getElementById('best');
+    const overlay = document.getElementById('overlay');
+    const oTitle = document.getElementById('o-title');
+    const oDesc = document.getElementById('o-desc');
+    const startBtn = document.getElementById('start-btn');
+
+    let best = Number(localStorage.getItem('bt_runner_best') || 0);
+    bestEl.textContent = best + 'm';
+
+    let state = 'title';
+    let distance = 0;
+    let speed = 320;
+    const player = { x: 140, y: 240, w: 28, h: 36, vy: 0, jumps: 0, grounded: false };
+    let platforms = [];
+
+    function buildInitial() {
+      platforms = [
+        { x: 40, y: 310, w: 360, h: 140 },
+        { x: 460, y: 290, w: 240, h: 160 },
+        { x: 760, y: 260, w: 280, h: 190 }
+      ];
+    }
+
+    function start() {
+      distance = 0;
+      speed = 320;
+      player.x = 140; player.y = 260; player.vy = 0; player.jumps = 0; player.grounded = false;
+      buildInitial();
+      distEl.textContent = '0m';
+      state = 'playing';
+      overlay.classList.add('hidden');
+    }
+
+    function jump() {
+      if (state !== 'playing') return;
+      if (player.grounded || player.jumps < 2) {
+        player.vy = -540;
+        player.grounded = false;
+        player.jumps += 1;
+      }
+    }
+
+    function update(dt) {
+      speed = Math.min(580, 320 + distance * 0.35);
+      distance += (speed * dt) / 28;
+      const d = Math.floor(distance);
+      distEl.textContent = d + 'm';
+      if (d > best) {
+        best = d;
+        localStorage.setItem('bt_runner_best', String(best));
+        bestEl.textContent = best + 'm';
+      }
+
+      const prevBottom = player.y + player.h;
+      player.vy += 1450 * dt;
+      player.y += player.vy * dt;
+      player.grounded = false;
+
+      for (const p of platforms) {
+        p.x -= speed * dt;
+        if (
+          player.vy >= 0 &&
+          player.x + player.w > p.x + 4 &&
+          player.x < p.x + p.w - 4 &&
+          prevBottom <= p.y + 10 &&
+          player.y + player.h >= p.y
+        ) {
+          player.y = p.y - player.h;
+          player.vy = 0;
+          player.grounded = true;
+          player.jumps = 0;
+        }
+      }
+
+      platforms = platforms.filter(p => p.x + p.w > -40);
+      while (platforms.length < 5) {
+        const last = platforms[platforms.length - 1];
+        const gap = 80 + Math.random() * 115;
+        const w = 150 + Math.random() * 180;
+        const y = Math.max(190, Math.min(340, last.y + (Math.random() * 110 - 55)));
+        platforms.push({ x: last.x + last.w + gap, y, w, h: 440 - y });
+      }
+
+      if (player.y > canvas.height + 40) {
+        state = 'gameover';
+        oTitle.textContent = 'Run Ended';
+        oDesc.textContent = `You covered ${d} meters across the skyline.`;
+        startBtn.textContent = 'Run Again';
+        overlay.classList.remove('hidden');
+      }
+    }
+
+    function draw() {
+      const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      grad.addColorStop(0, '#0b0e14');
+      grad.addColorStop(1, '#1b1d29');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Subtle horizon glow
+      ctx.fillStyle = 'rgba(255, 90, 31, 0.12)';
+      ctx.beginPath();
+      ctx.arc(canvas.width * 0.72, canvas.height * 0.78, 180, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (const p of platforms) {
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.fillStyle = '#ff5a1f';
+        ctx.fillRect(p.x, p.y, p.w, 4);
+      }
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.roundRect(player.x, player.y, player.w, player.h, 6);
+      ctx.fill();
+    }
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      if (state === 'playing') update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+        e.preventDefault();
+        if (state === 'title' || state === 'gameover') start();
+        else jump();
+      }
+    });
+    canvas.addEventListener('mousedown', () => state === 'playing' ? jump() : null);
+    startBtn.addEventListener('click', start);
+    document.getElementById('restart-btn').addEventListener('click', start);
+
+    buildInitial();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

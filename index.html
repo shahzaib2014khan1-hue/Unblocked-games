@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAS — Unblocked Browser Games</title>
+    <meta
+      name="description"
+      content="Fast, unblocked browser games stored as iframe entries in JSON for instant play."
+    />
+    <meta property="og:title" content="SAS — Unblocked Browser Games" />
+    <meta
+      property="og:description"
+      content="Fast, unblocked browser games stored as iframe entries in JSON for instant play."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="brand-wordmark" id="brand-home">SAS</a>
+
+        <nav class="header-nav" aria-label="Game categories">
+          <button type="button" class="nav-link is-active" data-category="All">All Games</button>
+          <button type="button" class="nav-link" data-category="Arcade">Arcade</button>
+          <button type="button" class="nav-link" data-category="Puzzle">Puzzle</button>
+          <button type="button" class="nav-link" data-category="Action">Action</button>
+          <button type="button" class="nav-link" data-category="Saved">Saved</button>
+        </nav>
+
+        <div class="header-cta dropdown-wrap">
+          <button
+            type="button"
+            class="btn-primary"
+            id="options-menu-btn"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="options-menu"
+          >
+            Menu ▾
+          </button>
+
+          <div class="dropdown-menu hidden" id="options-menu" role="menu">
+            <div class="dropdown-user-row">
+              <span class="dropdown-user-label">Signed in as</span>
+              <strong id="menu-username-display">Guest</strong>
+            </div>
+            <button type="button" class="dropdown-item" id="menu-change-user-btn" role="menuitem">
+              Change Username
+            </button>
+            <button type="button" class="dropdown-item" id="menu-chat-btn" role="menuitem">
+              Global Chat
+            </button>
+            <div class="dropdown-divider" role="separator"></div>
+            <button type="button" class="dropdown-item" id="menu-admin-unlock-btn" role="menuitem">
+              Admin Controls (Passcode)
+            </button>
+            <div id="menu-admin-actions" class="hidden">
+              <div class="dropdown-admin-badge">Unlocked · This Device Only</div>
+              <button type="button" class="dropdown-item" id="menu-add-game-btn" role="menuitem">
+                Add Game
+              </button>
+              <button type="button" class="dropdown-item" id="menu-manage-games-btn" role="menuitem">
+                Edit / Remove Games
+              </button>
+              <button type="button" class="dropdown-item" id="menu-json-btn" role="menuitem">
+                Inspect games.json
+              </button>
+              <button type="button" class="dropdown-item" id="menu-chat-mod-btn" role="menuitem">
+                Chat Moderation
+              </button>
+              <button type="button" class="dropdown-item dropdown-item-muted" id="menu-admin-lock-btn" role="menuitem">
+                Lock Admin Menu
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="library-view">
+      <section class="hero-banner" aria-labelledby="hero-heading">
+        <div class="hero-backdrop" aria-hidden="true">
+          <img
+            src="/src/assets/images/hero_cod_ghost_banner_1796165469085.jpg"
+            alt=""
+            referrerPolicy="no-referrer"
+            class="hero-backdrop-img"
+          />
+          <div class="hero-scrim"></div>
+        </div>
+
+        <div class="hero-stage">
+          <div class="hero-copy">
+            <p class="hero-kicker">SAS · Unblocked Tactical Arcade</p>
+            <h1 id="hero-heading">Play unblocked browser games instantly.</h1>
+            <p class="hero-subtitle">
+              Drop straight into fast action, arcade, and puzzle titles directly in your browser with zero downloads or sign-ups.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn-primary btn-lg" id="hero-play-btn">Play Ghost Ops</button>
+              <a href="#catalog-heading" class="btn-ghost" id="hero-browse-btn">Browse Library</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="page-shell">
+      <section class="spotlight-section" aria-label="Featured Deployments">
+        <div class="spotlight-grid">
+          <button type="button" class="spotlight-card spotlight-lead" data-launch-game="ghost-ops">
+            <img
+              src="/src/assets/images/hero_ghost_operator_1796164284578.jpg"
+              alt="Ghost Ops tactical compound survival preview"
+              referrerPolicy="no-referrer"
+            />
+            <div class="spotlight-scrim">
+              <span class="spotlight-meta">Featured · Action</span>
+              <strong class="spotlight-title">Ghost Ops</strong>
+              <span class="spotlight-sub">Top-down compound survival across escalating waves</span>
+            </div>
+          </button>
+
+          <button type="button" class="spotlight-card" data-launch-game="asteroid-drift">
+            <img
+              src="/src/assets/images/cover_asteroid_drift_1796163367793.jpg"
+              alt="Asteroid Drift starfighter preview"
+              referrerPolicy="no-referrer"
+            />
+            <div class="spotlight-scrim">
+              <span class="spotlight-meta">Action · Starfighter</span>
+              <strong class="spotlight-title">Asteroid Drift</strong>
+              <span class="spotlight-sub">Inertial thrust &amp; laser intercept</span>
+            </div>
+          </button>
+
+          <button type="button" class="spotlight-card" data-launch-game="sky-runner">
+            <img
+              src="/src/assets/images/cover_sky_runner_1796163368304.jpg"
+              alt="Sky Runner rooftop sprint preview"
+              referrerPolicy="no-referrer"
+            />
+            <div class="spotlight-scrim">
+              <span class="spotlight-meta">Action · Precision Run</span>
+              <strong class="spotlight-title">Sky Runner</strong>
+              <span class="spotlight-sub">High-speed twilight gap jumps</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <section class="catalog-section" aria-labelledby="catalog-heading">
+        <div class="catalog-toolbar">
+          <div class="toolbar-title-wrap">
+            <h2 id="catalog-heading">Game Library</h2>
+            <span class="catalog-count" id="catalog-count">0 games</span>
+          </div>
+
+          <div class="toolbar-controls">
+            <div class="search-wrap">
+              <label for="search-input" class="sr-only">Search games</label>
+              <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="16.65" y1="16.65" x2="21" y2="21" />
+              </svg>
+              <input
+                id="search-input"
+                type="search"
+                class="search-input"
+                placeholder="Search games or genres..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="sort-wrap">
+              <label for="sort-select" class="sr-only">Sort games</label>
+              <select id="sort-select" class="sort-select">
+                <option value="featured">Featured First</option>
+                <option value="title">Title A–Z</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="mobile-categories" aria-label="Filter by category">
+          <button type="button" class="filter-tab is-active" data-category="All">All Games</button>
+          <button type="button" class="filter-tab" data-category="Arcade">Arcade</button>
+          <button type="button" class="filter-tab" data-category="Puzzle">Puzzle</button>
+          <button type="button" class="filter-tab" data-category="Action">Action</button>
+          <button type="button" class="filter-tab" data-category="Saved">Saved</button>
+        </div>
+
+        <div class="games-grid" id="games-grid" data-testid="games-grid"></div>
+
+        <div class="empty-state hidden" id="empty-state">
+          <h3 id="empty-title">No matching games found</h3>
+          <p id="empty-desc">Try clearing your search query or switching back to all categories.</p>
+          <button type="button" class="btn-secondary" id="reset-filters-btn">Show All Games</button>
+        </div>
+      </section>
+      </div>
+    </main>
+
+    <!-- Floating Global Chat Toggle & Drawer -->
+    <div class="chat-dock" id="chat-dock">
+      <section
+        class="chat-drawer hidden"
+        id="chat-drawer"
+        aria-label="Global Chat"
+      >
+        <div class="chat-head" id="chat-head">
+          <div>
+            <h2>Global Chat</h2>
+            <span class="chat-sub" id="chat-head-sub">0 online</span>
+          </div>
+          <button type="button" class="icon-close" id="chat-close-btn" aria-label="Close Global Chat">×</button>
+        </div>
+
+        <div class="chat-messages" id="chat-messages" data-testid="chat-messages" aria-live="polite"></div>
+
+        <p class="form-error hidden chat-error" id="chat-error" role="alert"></p>
+        <p class="chat-notice hidden" id="chat-notice" role="status"></p>
+
+        <form class="chat-form" id="chat-form">
+          <label for="chat-input" class="sr-only">Chat message</label>
+          <input
+            id="chat-input"
+            type="text"
+            class="chat-input"
+            placeholder="Message everyone..."
+            maxlength="400"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn-primary" id="chat-send-btn">Send</button>
+        </form>
+      </section>
+
+      <button
+        type="button"
+        class="btn-primary chat-toggle-btn"
+        id="chat-toggle-btn"
+        aria-expanded="false"
+        aria-controls="chat-drawer"
+      >
+        Global Chat · <span id="chat-online-count">0 online</span>
+      </button>
+    </div>
+
+    <!-- Iframe Game Player -->
+    <section class="player-overlay hidden" id="player-overlay" aria-label="Game Player" aria-modal="true" role="dialog">
+      <div class="player-bar">
+        <div class="player-left">
+          <button type="button" class="btn-secondary" id="close-player-btn">Back to Library</button>
+          <div class="player-meta-block">
+            <h2 id="player-title">Game Title</h2>
+            <span class="player-submeta" id="player-controls">Arcade · Keyboard</span>
+          </div>
+        </div>
+
+        <div class="player-actions">
+          <button type="button" class="btn-secondary" id="player-fav-btn">Save</button>
+          <button type="button" class="btn-secondary hidden" id="player-json-btn">View JSON</button>
+          <button type="button" class="btn-secondary" id="player-reload-btn">Reload</button>
+          <button type="button" class="btn-primary" id="player-fullscreen-btn">Fullscreen</button>
+        </div>
+      </div>
+
+      <div class="iframe-shell" id="iframe-shell">
+        <div class="iframe-loading" id="iframe-loading">Loading game frame...</div>
+        <div class="iframe-mount" id="iframe-mount" data-testid="iframe-mount"></div>
+      </div>
+    </section>
+
+    <!-- Required Username Gate Modal on First Join -->
+    <dialog class="modal-dialog" id="username-dialog" aria-labelledby="username-dialog-title">
+      <form class="modal-card" id="username-form" novalidate>
+        <div class="modal-head">
+          <h2 id="username-dialog-title">Choose Your Username</h2>
+          <button type="button" class="icon-close hidden" id="close-username-btn" aria-label="Close username dialog">×</button>
+        </div>
+        <p class="dialog-lead">Pick a name before joining SAS. This will also be your display name in Global Chat.</p>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="username-gate-input">Username</label>
+            <input
+              id="username-gate-input"
+              name="username"
+              type="text"
+              placeholder="e.g. Ghost_01"
+              minlength="2"
+              maxlength="20"
+              autocomplete="nickname"
+              required
+            />
+          </div>
+          <p class="form-error hidden" id="username-form-error" role="alert"></p>
+        </div>
+
+        <div class="modal-foot">
+          <button type="submit" class="btn-primary" id="username-submit-btn">Enter SAS</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Passcode Auth / First-Run Claim Modal -->
+    <dialog class="modal-dialog" id="passcode-dialog" aria-labelledby="passcode-dialog-title">
+      <form class="modal-card" id="passcode-form" novalidate>
+        <div class="modal-head">
+          <h2 id="passcode-dialog-title">Admin Passcode</h2>
+          <button type="button" class="icon-close" id="close-passcode-btn" aria-label="Close passcode dialog">×</button>
+        </div>
+        <p class="dialog-lead" id="passcode-dialog-desc">Enter the admin passcode to unlock admin controls on this device only.</p>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="passcode-input" id="passcode-input-label">Passcode</label>
+            <input
+              id="passcode-input"
+              name="passcode"
+              type="password"
+              placeholder="Enter passcode..."
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <p class="form-error hidden" id="passcode-form-error" role="alert"></p>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" id="cancel-passcode-btn">Cancel</button>
+          <button type="submit" class="btn-primary" id="passcode-submit-btn">Unlock</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Add / Edit Game Modal -->
+    <dialog class="modal-dialog" id="add-game-dialog" aria-labelledby="add-dialog-title">
+      <form class="modal-card" id="add-game-form" novalidate>
+        <div class="modal-head">
+          <h2 id="add-dialog-title">Add Iframe Game</h2>
+          <button type="button" class="icon-close" id="close-add-btn" aria-label="Close Add Game dialog">×</button>
+        </div>
+
+        <input type="hidden" id="edit-game-id" name="editId" value="" />
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="game-title-input">Game Title</label>
+            <input id="game-title-input" name="title" type="text" placeholder="e.g. Slope Tunnel" required />
+          </div>
+
+          <div class="form-field">
+            <label for="game-category-input">Category</label>
+            <select id="game-category-input" name="category">
+              <option value="Arcade">Arcade</option>
+              <option value="Puzzle">Puzzle</option>
+              <option value="Action">Action</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="game-iframe-input">Iframe HTML or Game URL</label>
+            <textarea
+              id="game-iframe-input"
+              name="iframeInput"
+              rows="3"
+              placeholder='<iframe src="/games/brick-breaker.html" allowfullscreen></iframe> or https://...'
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-field">
+            <label for="game-controls-input">Controls</label>
+            <input id="game-controls-input" name="controls" type="text" placeholder="Arrow keys · Space to jump" />
+          </div>
+
+          <div class="form-field">
+            <label for="game-desc-input">Short Description</label>
+            <input id="game-desc-input" name="description" type="text" placeholder="Quick summary of how to play" />
+          </div>
+
+          <p class="form-error hidden" id="add-form-error" role="alert"></p>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" id="cancel-add-btn">Cancel</button>
+          <button type="submit" class="btn-primary" id="add-form-submit-btn">Add to Catalog</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Manage / Edit / Delete Games Modal (Admin Only) -->
+    <dialog class="modal-dialog modal-wide" id="manage-dialog" aria-labelledby="manage-dialog-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="manage-dialog-title">Manage Games</h2>
+          <button type="button" class="icon-close" id="close-manage-btn" aria-label="Close Manage Games dialog">×</button>
+        </div>
+        <p class="dialog-lead">Edit or remove games stored in the live catalog.</p>
+        <div class="manage-list" id="manage-list"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn-primary" id="manage-new-btn">Add New Game</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- JSON Inspector Modal -->
+    <dialog class="modal-dialog modal-wide" id="json-dialog" aria-labelledby="json-dialog-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="json-dialog-title">Catalog JSON (games.json)</h2>
+          <button type="button" class="icon-close" id="close-json-btn" aria-label="Close JSON viewer">×</button>
+        </div>
+
+        <p class="json-help">Each game entry below stores its embeddable <code>&lt;iframe&gt;</code> tag and metadata.</p>
+        <pre class="json-viewer" id="json-viewer"></pre>
+
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" id="copy-json-btn">Copy JSON</button>
+          <button type="button" class="btn-primary" id="download-json-btn">Download games.json</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Chat Moderation Modal (Admin Only) -->
+    <dialog class="modal-dialog modal-wide" id="chat-mod-dialog" aria-labelledby="chat-mod-dialog-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="chat-mod-dialog-title">Chat Moderation</h2>
+          <button type="button" class="icon-close" id="close-chat-mod-btn" aria-label="Close Chat Moderation dialog">×</button>
+        </div>
+
+        <div class="mod-bar">
+          <div>
+            <strong id="mod-chat-status-title">Global Chat is Active</strong>
+            <span class="mod-bar-sub" id="mod-chat-status-desc">Everyone with a username can send messages.</span>
+          </div>
+          <div class="mod-bar-actions">
+            <button type="button" class="btn-secondary" id="mod-toggle-lock-btn">Pause Global Chat</button>
+            <button type="button" class="btn-danger" id="mod-clear-chat-btn">Clear Messages</button>
+          </div>
+        </div>
+
+        <form class="mod-inline-form" id="block-user-form" novalidate>
+          <label for="block-username-input" class="sr-only">Block username</label>
+          <input
+            id="block-username-input"
+            type="text"
+            placeholder="Enter username to block from chat..."
+            maxlength="20"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn-danger">Block User</button>
+        </form>
+        <p class="form-error hidden mod-error" id="block-form-error" role="alert"></p>
+
+        <div class="mod-columns">
+          <section class="mod-section" aria-labelledby="mod-online-heading">
+            <h3 id="mod-online-heading">Online Users</h3>
+            <div class="manage-list mod-list" id="mod-online-list"></div>
+          </section>
+
+          <section class="mod-section" aria-labelledby="mod-blocked-heading">
+            <h3 id="mod-blocked-heading">Blocked Users</h3>
+            <div class="manage-list mod-list" id="mod-blocked-list"></div>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>SAS · Unblocked Iframe Catalog</span>
+        <div class="footer-links">
+          <button type="button" class="footer-link-btn hidden" id="footer-json-btn">games.json</button>
+          <span class="hidden" id="footer-json-sep" aria-hidden="true">·</span>
+          <span id="footer-count">9 playable games</span>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

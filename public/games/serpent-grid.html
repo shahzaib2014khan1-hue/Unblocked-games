@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serpent Grid</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #0b0e14; color: #f4f5f7;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex; flex-direction: column; overflow: hidden; user-select: none;
+    }
+    .hud {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 20px; background: #111622; border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 14px; font-variant-numeric: tabular-nums;
+    }
+    .hud-group { display: flex; gap: 20px; align-items: center; }
+    .lbl { color: #94a3b8; font-size: 12px; margin-right: 6px; text-transform: uppercase; }
+    .btn {
+      background: #1b2232; color: #f4f5f7; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 6px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .stage {
+      position: relative; flex: 1; display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    canvas {
+      width: min(100%, calc(100vh - 84px));
+      height: auto;
+      aspect-ratio: 1 / 1;
+      background: #0d111a; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+    }
+    .overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(11,14,20,0.82);
+    }
+    .overlay.hidden { display: none; }
+    .card {
+      background: #141923; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
+      padding: 28px 32px; text-align: center; max-width: 340px; width: 90%;
+    }
+    .card h1 { font-size: 24px; margin-bottom: 8px; }
+    .card p { color: #94a3b8; font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
+    .primary {
+      background: #ff5a1f; color: #fff; border: none; border-radius: 8px;
+      padding: 10px 22px; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div class="hud-group">
+      <div><span class="lbl">Score</span><strong id="score">0</strong></div>
+      <div><span class="lbl">Best</span><strong id="best">0</strong></div>
+      <div><span class="lbl">Speed</span><strong id="speed">1x</strong></div>
+    </div>
+    <div class="hud-group">
+      <button class="btn" id="pause-btn" type="button">Pause</button>
+      <button class="btn" id="restart-btn" type="button">Restart</button>
+    </div>
+  </div>
+  <div class="stage">
+    <canvas id="canvas" width="520" height="520"></canvas>
+    <div class="overlay" id="overlay">
+      <div class="card">
+        <h1 id="o-title">Serpent Grid</h1>
+        <p id="o-desc">Steer with Arrow keys or WASD. Collect amber energy cubes without hitting walls or your tail.</p>
+        <button class="primary" id="start-btn" type="button">Start Game</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const bestEl = document.getElementById('best');
+    const speedEl = document.getElementById('speed');
+    const overlay = document.getElementById('overlay');
+    const oTitle = document.getElementById('o-title');
+    const oDesc = document.getElementById('o-desc');
+    const startBtn = document.getElementById('start-btn');
+    const pauseBtn = document.getElementById('pause-btn');
+
+    const GRID = 20;
+    const CELL = canvas.width / GRID;
+    let best = Number(localStorage.getItem('bt_snake_best') || 0);
+    bestEl.textContent = best;
+
+    let snake = [];
+    let dir = { x: 1, y: 0 };
+    let nextDir = { x: 1, y: 0 };
+    let food = { x: 14, y: 10 };
+    let score = 0;
+    let state = 'title';
+    let stepMs = 125;
+    let acc = 0;
+
+    function placeFood() {
+      while (true) {
+        const fx = Math.floor(Math.random() * GRID);
+        const fy = Math.floor(Math.random() * GRID);
+        if (!snake.some(s => s.x === fx && s.y === fy)) {
+          food = { x: fx, y: fy };
+          return;
+        }
+      }
+    }
+
+    function start() {
+      snake = [{ x: 8, y: 10 }, { x: 7, y: 10 }, { x: 6, y: 10 }];
+      dir = { x: 1, y: 0 };
+      nextDir = { x: 1, y: 0 };
+      score = 0;
+      stepMs = 125;
+      acc = 0;
+      placeFood();
+      scoreEl.textContent = '0';
+      speedEl.textContent = '1.0x';
+      state = 'playing';
+      overlay.classList.add('hidden');
+      pauseBtn.textContent = 'Pause';
+    }
+
+    function togglePause() {
+      if (state === 'playing') {
+        state = 'paused';
+        pauseBtn.textContent = 'Resume';
+        oTitle.textContent = 'Paused';
+        oDesc.textContent = 'Press Resume or P to continue slithering.';
+        startBtn.textContent = 'Resume';
+        overlay.classList.remove('hidden');
+      } else if (state === 'paused') {
+        state = 'playing';
+        pauseBtn.textContent = 'Pause';
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function step() {
+      dir = nextDir;
+      const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+      if (
+        head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID ||
+        snake.some(seg => seg.x === head.x && seg.y === head.y)
+      ) {
+        state = 'gameover';
+        oTitle.textContent = 'Game Over';
+        oDesc.textContent = `Final score: ${score} points.`;
+        startBtn.textContent = 'Play Again';
+        overlay.classList.remove('hidden');
+        return;
+      }
+
+      snake.unshift(head);
+      if (head.x === food.x && head.y === food.y) {
+        score += 10;
+        scoreEl.textContent = score;
+        if (score > best) {
+          best = score;
+          localStorage.setItem('bt_snake_best', String(best));
+          bestEl.textContent = best;
+        }
+        stepMs = Math.max(68, 125 - Math.floor(score / 20) * 4);
+        speedEl.textContent = (125 / stepMs).toFixed(1) + 'x';
+        placeFood();
+      } else {
+        snake.pop();
+      }
+    }
+
+    function draw() {
+      ctx.fillStyle = '#0d111a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+      for (let i = 1; i < GRID; i++) {
+        ctx.beginPath(); ctx.moveTo(i * CELL, 0); ctx.lineTo(i * CELL, canvas.height); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i * CELL); ctx.lineTo(canvas.width, i * CELL); ctx.stroke();
+      }
+
+      // Food
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.roundRect(food.x * CELL + 4, food.y * CELL + 4, CELL - 8, CELL - 8, 5);
+      ctx.fill();
+
+      // Snake
+      snake.forEach((seg, idx) => {
+        ctx.fillStyle = idx === 0 ? '#ff5a1f' : '#ea580c';
+        ctx.beginPath();
+        ctx.roundRect(seg.x * CELL + 2, seg.y * CELL + 2, CELL - 4, CELL - 4, idx === 0 ? 6 : 4);
+        ctx.fill();
+      });
+    }
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(now - last, 60);
+      last = now;
+      if (state === 'playing') {
+        acc += dt;
+        while (acc >= stepMs) {
+          acc -= stepMs;
+          step();
+          if (state !== 'playing') break;
+        }
+      }
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { if (dir.y !== 1) nextDir = { x: 0, y: -1 }; }
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { if (dir.y !== -1) nextDir = { x: 0, y: 1 }; }
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { if (dir.x !== 1) nextDir = { x: -1, y: 0 }; }
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { if (dir.x !== -1) nextDir = { x: 1, y: 0 }; }
+      if ((e.key === ' ' || e.key === 'Enter') && (state === 'title' || state === 'gameover')) {
+        e.preventDefault(); start();
+      }
+      if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') togglePause();
+    });
+
+    startBtn.addEventListener('click', () => state === 'paused' ? togglePause() : start());
+    pauseBtn.addEventListener('click', togglePause);
+    document.getElementById('restart-btn').addEventListener('click', start);
+
+    snake = [{ x: 8, y: 10 }, { x: 7, y: 10 }, { x: 6, y: 10 }];
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

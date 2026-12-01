@@ -1,0 +1,92 @@
+[
+  {
+    "id": "ghost-ops",
+    "title": "Ghost Ops",
+    "category": "Action",
+    "description": "Tactical top-down compound survival. Outmaneuver hostile squads, use crate cover, and hold out across escalating waves.",
+    "controls": "WASD Move · Mouse Aim/Fire · R Reload · Space Dash",
+    "thumbnail": "/src/assets/images/hero_ghost_operator_1796164284578.jpg",
+    "featured": true,
+    "iframe": "<iframe src=\"/games/ghost-ops.html\" title=\"Ghost Ops\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "brick-breaker",
+    "title": "Brick Breaker",
+    "category": "Arcade",
+    "description": "Smash layered crystal bricks with angled paddle rebounds, combo multipliers, and progressive stages.",
+    "controls": "Mouse or A/D / Arrows · Space to launch",
+    "thumbnail": "/src/assets/images/cover_brick_breaker_1796163366108.jpg",
+    "featured": false,
+    "iframe": "<iframe src=\"/games/brick-breaker.html\" title=\"Brick Breaker\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "tile-merge",
+    "title": "Tile Merge 2048",
+    "category": "Puzzle",
+    "description": "Slide numbered slate tiles across a 4x4 board to combine matching powers and reach the 2048 tile.",
+    "controls": "Arrow Keys or WASD · Click buttons on touch",
+    "thumbnail": "/src/assets/images/cover_tile_merge_1796163367536.jpg",
+    "featured": false,
+    "iframe": "<iframe src=\"/games/tile-merge.html\" title=\"Tile Merge 2048\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "serpent-grid",
+    "title": "Serpent Grid",
+    "category": "Arcade",
+    "description": "Navigate a fast-moving serpent across the grid, collecting energy cubes while avoiding walls and your tail.",
+    "controls": "Arrow Keys or WASD · P to pause",
+    "thumbnail": "/src/assets/images/cover_serpent_grid_1796163367842.jpg",
+    "featured": false,
+    "iframe": "<iframe src=\"/games/serpent-grid.html\" title=\"Serpent Grid\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "asteroid-drift",
+    "title": "Asteroid Drift",
+    "category": "Action",
+    "description": "Pilot a delta starfighter through drifting asteroid waves with inertial thrust and rapid laser fire.",
+    "controls": "A/D Rotate · W Thrust · Space Fire",
+    "thumbnail": "/src/assets/images/cover_asteroid_drift_1796163367793.jpg",
+    "featured": false,
+    "iframe": "<iframe src=\"/games/asteroid-drift.html\" title=\"Asteroid Drift\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "sky-runner",
+    "title": "Sky Runner",
+    "category": "Action",
+    "description": "Sprint across suspended twilight pillars with double jumps and crisp timing as speed steadily climbs.",
+    "controls": "Space / Up Arrow / Click to Jump (Double Jump)",
+    "thumbnail": "/src/assets/images/cover_sky_runner_1796163368304.jpg",
+    "featured": false,
+    "iframe": "<iframe src=\"/games/sky-runner.html\" title=\"Sky Runner\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mine-sweep",
+    "title": "Mine Sweep",
+    "category": "Puzzle",
+    "description": "Deduce hidden hazard tiles using numeric neighbor clues and place flags before triggering a mine.",
+    "controls": "Left Click Reveal · Right Click or Toggle Flag",
+    "thumbnail": "/src/assets/images/cover_mine_sweep_1796163369348.jpg",
+    "featured": false,
+    "iframe": "<iframe src=\"/games/mine-sweep.html\" title=\"Mine Sweep\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "block-stacker",
+    "title": "Block Stacker",
+    "category": "Puzzle",
+    "description": "Rotate and drop falling geometric blocks to clear full horizontal rows and climb through faster levels.",
+    "controls": "Left/Right Move · Up Rotate · Space Hard Drop",
+    "thumbnail": "svg:block-stacker",
+    "featured": false,
+    "iframe": "<iframe src=\"/games/block-stacker.html\" title=\"Block Stacker\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "memory-matrix",
+    "title": "Memory Matrix",
+    "category": "Arcade",
+    "description": "Match geometric symbol pairs across an expanding card grid in the fewest moves and shortest time.",
+    "controls": "Mouse Click or Tap to flip tiles",
+    "thumbnail": "svg:memory-matrix",
+    "featured": false,
+    "iframe": "<iframe src=\"/games/memory-matrix.html\" title=\"Memory Matrix\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+  }
+]

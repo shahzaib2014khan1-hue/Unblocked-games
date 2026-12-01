@@ -1,0 +1,6 @@
+{
+  "name": "BreakTime Arcade",
+  "description": "Fast, unblocked browser games stored as iframe entries in JSON for instant play.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

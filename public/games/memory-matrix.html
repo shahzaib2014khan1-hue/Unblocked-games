@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memory Matrix</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; background: #0b0e14; color: #f4f5f7;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow: hidden; user-select: none;
+    }
+    .wrap { width: min(92vw, 420px); display: flex; flex-direction: column; gap: 14px; }
+    .hud {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #141923; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+      padding: 10px 16px; font-variant-numeric: tabular-nums; font-size: 14px;
+    }
+    .hud span { color: #94a3b8; font-size: 12px; margin-right: 6px; }
+    .btn {
+      background: #ff5a1f; color: #fff; border: none; border-radius: 6px;
+      padding: 7px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      background: #141923; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px;
+    }
+    .card {
+      aspect-ratio: 1 / 1; background: #1e2638; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px; font-size: 26px; font-weight: 700; color: #f4f5f7;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .card.flipped { background: #2b354d; border-color: #ff5a1f; }
+    .card.matched { background: #142822; border-color: #10b981; color: #34d399; cursor: default; }
+    .status { text-align: center; font-size: 14px; color: #94a3b8; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hud">
+      <div><span>Moves</span><strong id="moves">0</strong></div>
+      <div><span>Pairs</span><strong id="pairs">0/8</strong></div>
+      <button class="btn" id="reset" type="button">Shuffle</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="status" id="status">Match all 8 geometric pairs in as few moves as possible.</div>
+  </div>
+  <script>
+    const SYMBOLS = ['◆', '▲', '●', '■', '★', '✦', '✚', '⬢'];
+    const gridEl = document.getElementById('grid');
+    const movesEl = document.getElementById('moves');
+    const pairsEl = document.getElementById('pairs');
+    const statusEl = document.getElementById('status');
+
+    let deck = [], flipped = [], matchedCount = 0, moves = 0, lock = false;
+
+    function init() {
+      const pool = [...SYMBOLS, ...SYMBOLS].sort(() => Math.random() - 0.5);
+      deck = pool.map((sym, idx) => ({ id: idx, sym, flipped: false, matched: false }));
+      flipped = []; matchedCount = 0; moves = 0; lock = false;
+      movesEl.textContent = '0';
+      pairsEl.textContent = '0/8';
+      statusEl.textContent = 'Match all 8 geometric pairs in as few moves as possible.';
+      render();
+    }
+
+    function flip(card) {
+      if (lock || card.flipped || card.matched) return;
+      card.flipped = true;
+      flipped.push(card);
+      render();
+
+      if (flipped.length === 2) {
+        moves++;
+        movesEl.textContent = moves;
+        const [a, b] = flipped;
+        if (a.sym === b.sym) {
+          a.matched = true; b.matched = true;
+          matchedCount++;
+          pairsEl.textContent = `${matchedCount}/8`;
+          flipped = [];
+          if (matchedCount === 8) {
+            statusEl.textContent = `All pairs matched in ${moves} moves!`;
+          }
+          render();
+        } else {
+          lock = true;
+          setTimeout(() => {
+            a.flipped = false; b.flipped = false;
+            flipped = []; lock = false;
+            render();
+          }, 550);
+        }
+      }
+    }
+
+    function render() {
+      gridEl.innerHTML = '';
+      deck.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'card' + (c.flipped ? ' flipped' : '') + (c.matched ? ' matched' : '');
+        btn.textContent = (c.flipped || c.matched) ? c.sym : '';
+        btn.setAttribute('aria-label', (c.flipped || c.matched) ? `Tile ${c.sym}` : 'Hidden tile');
+        btn.addEventListener('click', () => flip(c));
+        gridEl.appendChild(btn);
+      });
+    }
+
+    document.getElementById('reset').addEventListener('click', init);
+    init();
+  </script>
+</body>
+</html>
