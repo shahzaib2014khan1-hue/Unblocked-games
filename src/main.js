@@ -1,6 +1,7 @@
 import {
   filterGames,
   parseIframeDefinition,
+  resolveAppAssetUrl,
 } from './catalogLogic.js';
 import { clampDockPosition, isDragDistance } from './chatDragLogic.js';
 
@@ -31,6 +32,8 @@ const state = {
   suppressChatToggleClick: false,
   ws: null,
   reconnectTimer: null,
+  backendAvailable: true,
+  gamesBase: './',
 };
 
 // DOM References
@@ -244,7 +247,10 @@ function renderCardMedia(game) {
 
   if (game.thumbnail && !game.thumbnail.startsWith('svg:')) {
     const img = document.createElement('img');
-    img.src = game.thumbnail;
+    img.src = resolveAppAssetUrl(game.thumbnail, {
+      assetBase: './',
+      gamesBase: state.gamesBase,
+    });
     img.alt = `${game.title} game preview`;
     img.referrerPolicy = 'no-referrer';
     img.addEventListener('error', () => {
@@ -381,7 +387,10 @@ function mountGameIframe(game) {
   }
 
   const iframe = document.createElement('iframe');
-  iframe.src = parsed.src;
+  iframe.src = resolveAppAssetUrl(parsed.src, {
+    assetBase: './',
+    gamesBase: state.gamesBase,
+  });
   iframe.title = parsed.title;
   iframe.allow = parsed.allow;
   if (parsed.allowFullscreen && !parsed.allow.toLowerCase().includes('fullscreen')) {
@@ -453,8 +462,9 @@ function syncAdminMenuUI() {
 }
 
 async function fetchAdminStatus() {
+  if (!state.backendAvailable) return;
   try {
-    const res = await fetch('/api/admin/status', { headers: getAdminHeaders() });
+    const res = await fetch('./api/admin/status', { headers: getAdminHeaders() });
     if (res.ok) {
       state.adminStatus = await res.json();
       if (!state.adminStatus.authenticated) {
@@ -468,9 +478,25 @@ async function fetchAdminStatus() {
 }
 
 async function openPasscodeModal() {
-  await fetchAdminStatus();
   passcodeForm.reset();
   passcodeFormError.classList.add('hidden');
+
+  if (!state.backendAvailable) {
+    passcodeDialogTitle.textContent = 'Admin Server Required';
+    passcodeDialogDesc.textContent =
+      'Admin passcode login and live catalog/chat moderation require running the Node server (npm start). On GitHub Pages, the game library runs in static read-only mode.';
+    passcodeInputLabel.textContent = 'Passcode';
+    passcodeInput.placeholder = 'Unavailable on static hosting';
+    passcodeInput.disabled = true;
+    passcodeSubmitBtn.disabled = true;
+    passcodeSubmitBtn.textContent = 'Unavailable';
+    passcodeDialog.showModal();
+    return;
+  }
+
+  passcodeInput.disabled = false;
+  passcodeSubmitBtn.disabled = false;
+  await fetchAdminStatus();
 
   if (!state.adminStatus.configured) {
     passcodeDialogTitle.textContent = 'Set Admin Passcode';
@@ -644,6 +670,11 @@ function renderChatMessages() {
 }
 
 function updatePresenceDisplay() {
+  if (!state.backendAvailable) {
+    chatOnlineCount.textContent = 'Static mode';
+    chatHeadSub.textContent = 'Static GitHub Pages mode';
+    return;
+  }
   const count = state.onlineUsers.length;
   const label = `${count} online`;
   chatOnlineCount.textContent = label;
@@ -651,6 +682,14 @@ function updatePresenceDisplay() {
 }
 
 function syncChatInputAvailability() {
+  if (!state.backendAvailable) {
+    chatInput.disabled = true;
+    chatSendBtn.disabled = true;
+    chatNotice.textContent = 'Live Global Chat requires the Node server. Games run directly in your browser.';
+    chatNotice.classList.remove('hidden');
+    chatInput.placeholder = 'Live chat offline on static host';
+    return;
+  }
   const disabled = Boolean(state.chatLocked || state.chatBlocked);
   chatInput.disabled = disabled;
   chatSendBtn.disabled = disabled;
@@ -1431,29 +1470,68 @@ function wireEvents() {
   });
 }
 
+async function loadGamesCatalog() {
+  const isGithubPages = window.location.hostname.endsWith('.github.io');
+  if (!isGithubPages) {
+    try {
+      const res = await fetch('./api/games');
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          state.games = data;
+          state.backendAvailable = true;
+          state.gamesBase = './';
+          return;
+        }
+      }
+    } catch {
+      // Fall back to static JSON catalog
+    }
+  }
+
+  state.backendAvailable = false;
+
+  for (const candidate of [
+    { url: './games.json', base: './' },
+    { url: './public/games.json', base: './public/' },
+  ]) {
+    try {
+      const res = await fetch(candidate.url);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          state.games = data;
+          state.gamesBase = candidate.base;
+          return;
+        }
+      }
+    } catch {
+      // Try next static catalog path
+    }
+  }
+
+  state.games = [];
+}
+
 async function init() {
   loadStoredState();
   menuUsernameDisplay.textContent = state.username || 'Guest';
   wireEvents();
   syncAdminMenuUI();
 
-  try {
-    const res = await fetch('/api/games');
-    if (!res.ok) throw new Error('Failed to fetch games');
-    const data = await res.json();
-    state.games = Array.isArray(data) ? data : [];
-  } catch {
-    state.games = [];
-  }
+  await loadGamesCatalog();
 
   renderCatalog();
   renderChatMessages();
   updatePresenceDisplay();
+  syncChatInputAvailability();
   if (state.chatPos) {
     applyChatDockPosition(state.chatPos.left, state.chatPos.top, false);
   }
-  fetchAdminStatus();
-  connectWebSocket();
+  if (state.backendAvailable) {
+    fetchAdminStatus();
+    connectWebSocket();
+  }
 
   if (!state.username) {
     openUsernamePrompt(false);

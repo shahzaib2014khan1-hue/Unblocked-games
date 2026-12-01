@@ -5,6 +5,7 @@ import {
   filterGames,
   isSafeIframeUrl,
   parseIframeDefinition,
+  resolveAppAssetUrl,
   validateCustomGameInput,
 } from './catalogLogic.js';
 
@@ -43,6 +44,7 @@ const SAMPLE_GAMES = [
 
 test('isSafeIframeUrl accepts relative paths and https/http URLs while blocking dangerous schemes', () => {
   assert.equal(isSafeIframeUrl('/games/brick-breaker.html'), true);
+  assert.equal(isSafeIframeUrl('./games/brick-breaker.html'), true);
   assert.equal(isSafeIframeUrl('https://example.com/embed/game'), true);
   assert.equal(isSafeIframeUrl('javascript:alert(1)'), false);
   assert.equal(isSafeIframeUrl('data:text/html,<script>alert(1)</script>'), false);
@@ -144,4 +146,18 @@ test('validateCustomGameInput validates required title and safe iframe embed/URL
       buildIframeTag('https://games.example.com/pong', 'Galaxy Pong')
     );
   }
+});
+
+test('resolveAppAssetUrl resolves root-relative paths for dist and raw GitHub Pages subpaths', () => {
+  assert.equal(resolveAppAssetUrl('/games/ghost-ops.html'), './games/ghost-ops.html');
+  assert.equal(
+    resolveAppAssetUrl('/games/ghost-ops.html', { assetBase: './', gamesBase: './public/' }),
+    './public/games/ghost-ops.html'
+  );
+  assert.equal(
+    resolveAppAssetUrl('/src/assets/images/hero.jpg', { assetBase: './', gamesBase: './public/' }),
+    './src/assets/images/hero.jpg'
+  );
+  assert.equal(resolveAppAssetUrl('svg:block-stacker'), 'svg:block-stacker');
+  assert.equal(resolveAppAssetUrl('https://example.com/game'), 'https://example.com/game');
 });

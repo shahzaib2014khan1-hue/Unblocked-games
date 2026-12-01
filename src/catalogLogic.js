@@ -12,6 +12,10 @@ export function isSafeIframeUrl(rawUrl) {
     return !trimmed.startsWith('//');
   }
 
+  if (trimmed.startsWith('./')) {
+    return trimmed.length > 2;
+  }
+
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === 'https:' || parsed.protocol === 'http:';
@@ -159,4 +163,28 @@ export function validateCustomGameInput(input) {
       isCustom: true,
     },
   };
+}
+
+/**
+ * Resolves root-relative catalog URLs (such as /games/... and /src/assets/...)
+ * so they work at domain root, on GitHub Pages subpaths (/repo/), and raw branch roots.
+ * @param {string | null | undefined} rawUrl
+ * @param {{ assetBase?: string, gamesBase?: string }} [options]
+ * @returns {string}
+ */
+export function resolveAppAssetUrl(rawUrl, { assetBase = './', gamesBase = './' } = {}) {
+  const value = String(rawUrl || '').trim();
+  if (!value || value.startsWith('svg:') || /^https?:\/\//i.test(value)) {
+    return value;
+  }
+  if (value.startsWith('/games/')) {
+    return `${gamesBase}games/${value.slice('/games/'.length)}`;
+  }
+  if (value.startsWith('/src/')) {
+    return `${assetBase}src/${value.slice('/src/'.length)}`;
+  }
+  if (value.startsWith('/')) {
+    return `${assetBase}${value.slice(1)}`;
+  }
+  return value;
 }
